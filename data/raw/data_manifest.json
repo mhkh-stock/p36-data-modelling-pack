@@ -1,0 +1,45 @@
+{
+  "seed": 36,
+  "scenario": "Khyber Mart \u2014 fictional general store, Peshawar (SAMPLE)",
+  "price_changes_scd2": [
+    {
+      "product_id": "PRD-10",
+      "product_name": "Ceiling Fan",
+      "old_price_pkr": 9200,
+      "new_price_pkr": 9900,
+      "effective_from": "2025-04-01"
+    },
+    {
+      "product_id": "PRD-01",
+      "product_name": "Basmati Rice 5kg",
+      "old_price_pkr": 1500,
+      "new_price_pkr": 1650,
+      "effective_from": "2025-07-01"
+    },
+    {
+      "product_id": "PRD-07",
+      "product_name": "LED TV 43in",
+      "old_price_pkr": 46000,
+      "new_price_pkr": 43500,
+      "effective_from": "2025-09-01"
+    }
+  ],
+  "segment_changes_scd1": {
+    "customers_changed_in_2025": 24,
+    "note": "Segment is SCD Type 1: the old segment is overwritten and not kept. Only the count is recorded here."
+  },
+  "counts": {
+    "sale_lines": 1200,
+    "orders": 729,
+    "products": 20,
+    "customers": 300,
+    "customers_who_bought": 276,
+    "stores": 3,
+    "channels": 3,
+    "categories": 4,
+    "months": 12
+  },
+  "totals": {
+    "revenue_pkr": 14780930
+  }
+}

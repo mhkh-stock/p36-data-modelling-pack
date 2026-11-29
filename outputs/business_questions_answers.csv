@@ -1,0 +1,11 @@
+question_id,business_question,query_file,answer
+Q1,"What is our monthly revenue, and is it growing or falling?",01_monthly_revenue.sql,"Total PKR 14,780,930 over 12 months; monthly revenue runs from PKR 932,450 (2025-01) to PKR 1,571,600 (2025-08). See 01_monthly_revenue.sql."
+Q2,"Which category brings the most revenue, and how has the mix changed?",02_category_mix.sql,"Electronics leads with PKR 8,968,000 (60.7% of revenue). See 02_category_mix.sql."
+Q3,How much revenue comes from new customers vs returning customers?,03_new_vs_returning.sql,"Returning customers bring PKR 11,573,440 (78.3%) vs new customers PKR 3,207,490 (21.7%). See 03_new_vs_returning.sql."
+Q4,What price did each product carry at each point in the year?,04_price_history_scd2.sql,"Three products changed price in 2025 — Ceiling Fan PKR 9,200 → 9,900 (1 Apr), Basmati Rice 5kg PKR 1,500 → 1,650 (1 Jul), LED TV 43in PKR 46,000 → 43,500 (1 Sep). Each version's revenue is listed in 04_price_history_scd2.sql."
+Q5,Which channel and which store earn the most?,05_channel_store.sql,"Khyber Mart — Main Bazaar earns the most (PKR 6,427,690); the Store channel earns the most (PKR 7,666,020). See 05_channel_store.sql."
+Q6,"Which month was the best, and which was the worst?",01_monthly_revenue.sql,"Best month 2025-08 (PKR 1,571,600); worst month 2025-01 (PKR 932,450). See 01_monthly_revenue.sql."
+Q7,Which products sell the most — by units and by revenue?,02_category_mix.sql,"Top product by revenue: Smartphone 5G (PKR 2,912,000); top by units: Sugar 5kg (157 units). See 02_category_mix.sql."
+Q8,"How many customers bought, and how often does each one buy?",03_new_vs_returning.sql,276 customers bought; 729 orders — 2.64 orders per customer on average. See 03_new_vs_returning.sql.
+Q9,Which store sells best through which channel?,05_channel_store.sql,"Best store × channel: Khyber Mart — Main Bazaar × Store (PKR 2,918,080). See 05_channel_store.sql."
+Q10,"If a price changes tomorrow, will old sales keep their old price?",04_price_history_scd2.sql,"Yes — proven: old-price versions earned PKR 2,543,200 and new-price versions PKR 1,459,350; re-running the queries after a price change leaves old sales untouched. See 04_price_history_scd2.sql."

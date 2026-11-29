@@ -1,0 +1,21 @@
+product_id,product_name,category,base_price_pkr,price_change_date,new_price_pkr,current_price_pkr
+PRD-01,Basmati Rice 5kg,Groceries,1500,2025-07-01,1650,1650
+PRD-02,Atta 10kg,Groceries,1150,,,1150
+PRD-03,Ghee 5kg,Groceries,3400,,,3400
+PRD-04,Sugar 5kg,Groceries,640,,,640
+PRD-05,Tea 500g,Groceries,680,,,680
+PRD-06,Smartphone 5G,Electronics,52000,,,52000
+PRD-07,LED TV 43in,Electronics,46000,2025-09-01,43500,43500
+PRD-08,Microwave Oven,Electronics,24000,,,24000
+PRD-09,Air Cooler,Electronics,18500,,,18500
+PRD-10,Ceiling Fan,Electronics,9200,2025-04-01,9900,9900
+PRD-11,Dinner Set 32pc,Home & Kitchen,12500,,,12500
+PRD-12,Pressure Cooker,Home & Kitchen,6800,,,6800
+PRD-13,Non-stick Cookware Set,Home & Kitchen,8900,,,8900
+PRD-14,Sofa Cover Set,Home & Kitchen,4600,,,4600
+PRD-15,Curtain Set,Home & Kitchen,5200,,,5200
+PRD-16,Kurti 2pc,Clothing,3800,,,3800
+PRD-17,Men Kurta,Clothing,3400,,,3400
+PRD-18,Winter Shawl,Clothing,2600,,,2600
+PRD-19,Kids Suit,Clothing,2100,,,2100
+PRD-20,Formal Shirt,Clothing,2800,,,2800

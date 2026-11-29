@@ -1,0 +1,682 @@
+{
+  "store": "Khyber Mart, Peshawar (SAMPLE)",
+  "period": "Jan\u2013Dec 2025",
+  "seed": 36,
+  "counts": {
+    "sale_lines": 1200,
+    "fact_rows": 1200,
+    "orders": 729,
+    "customers_who_bought": 276,
+    "dim_customers": 300,
+    "dim_products": 23,
+    "dim_products_distinct": 20,
+    "dim_date_rows": 365,
+    "dim_stores": 3,
+    "dim_channels": 3,
+    "scd2_products_changed": 3,
+    "scd2_history_rows": 23,
+    "scd1_segment_changes_2025": 24,
+    "units_sold": 1848.0
+  },
+  "revenue": {
+    "total_revenue_pkr": 14780930.0,
+    "top_category": "Electronics",
+    "top_category_revenue_pkr": 8968000.0,
+    "top_category_share_pct": 60.67,
+    "top_product": "Smartphone 5G",
+    "top_product_revenue_pkr": 2912000.0,
+    "best_month": "2025-08",
+    "best_month_revenue_pkr": 1571600.0,
+    "worst_month": "2025-01",
+    "worst_month_revenue_pkr": 932450.0,
+    "new_customer_revenue_pkr": 3207490.0,
+    "new_customer_share_pct": 21.7,
+    "returning_customer_revenue_pkr": 11573440.0,
+    "returning_customer_share_pct": 78.3,
+    "old_price_revenue_pkr": 2543200.0,
+    "new_price_revenue_pkr": 1459350.0,
+    "top_channel": "Store",
+    "top_channel_revenue_pkr": 7666020.0,
+    "top_store": "Khyber Mart \u2014 Main Bazaar",
+    "top_store_revenue_pkr": 6427690.0,
+    "avg_orders_per_customer": 2.64
+  },
+  "category_revenue": {
+    "Clothing": 1285700.0,
+    "Electronics": 8968000.0,
+    "Groceries": 855630.0,
+    "Home & Kitchen": 3671600.0
+  },
+  "monthly": [
+    {
+      "month": "2025-01",
+      "sale_lines": 100,
+      "orders": 62,
+      "customers": 59,
+      "revenue_pkr": 932450.0,
+      "units_sold": 149.0
+    },
+    {
+      "month": "2025-02",
+      "sale_lines": 100,
+      "orders": 63,
+      "customers": 59,
+      "revenue_pkr": 1199020.0,
+      "units_sold": 149.0
+    },
+    {
+      "month": "2025-03",
+      "sale_lines": 100,
+      "orders": 64,
+      "customers": 59,
+      "revenue_pkr": 975050.0,
+      "units_sold": 160.0
+    },
+    {
+      "month": "2025-04",
+      "sale_lines": 100,
+      "orders": 58,
+      "customers": 52,
+      "revenue_pkr": 1292290.0,
+      "units_sold": 150.0
+    },
+    {
+      "month": "2025-05",
+      "sale_lines": 100,
+      "orders": 58,
+      "customers": 50,
+      "revenue_pkr": 1223520.0,
+      "units_sold": 152.0
+    },
+    {
+      "month": "2025-06",
+      "sale_lines": 100,
+      "orders": 60,
+      "customers": 57,
+      "revenue_pkr": 1372480.0,
+      "units_sold": 145.0
+    },
+    {
+      "month": "2025-07",
+      "sale_lines": 100,
+      "orders": 60,
+      "customers": 57,
+      "revenue_pkr": 1374590.0,
+      "units_sold": 157.0
+    },
+    {
+      "month": "2025-08",
+      "sale_lines": 100,
+      "orders": 68,
+      "customers": 60,
+      "revenue_pkr": 1571600.0,
+      "units_sold": 149.0
+    },
+    {
+      "month": "2025-09",
+      "sale_lines": 100,
+      "orders": 56,
+      "customers": 48,
+      "revenue_pkr": 1348230.0,
+      "units_sold": 151.0
+    },
+    {
+      "month": "2025-10",
+      "sale_lines": 100,
+      "orders": 59,
+      "customers": 51,
+      "revenue_pkr": 1387070.0,
+      "units_sold": 152.0
+    },
+    {
+      "month": "2025-11",
+      "sale_lines": 100,
+      "orders": 66,
+      "customers": 60,
+      "revenue_pkr": 973780.0,
+      "units_sold": 167.0
+    },
+    {
+      "month": "2025-12",
+      "sale_lines": 100,
+      "orders": 55,
+      "customers": 50,
+      "revenue_pkr": 1130850.0,
+      "units_sold": 167.0
+    }
+  ],
+  "category_mix": [
+    {
+      "category": "Electronics",
+      "product_name": "Smartphone 5G",
+      "sale_lines": 56,
+      "units_sold": 56.0,
+      "revenue_pkr": 2912000.0,
+      "revenue_share_pct": 19.7
+    },
+    {
+      "category": "Electronics",
+      "product_name": "LED TV 43in",
+      "sale_lines": 63,
+      "units_sold": 63.0,
+      "revenue_pkr": 2860500.0,
+      "revenue_share_pct": 19.35
+    },
+    {
+      "category": "Home & Kitchen",
+      "product_name": "Dinner Set 32pc",
+      "sale_lines": 73,
+      "units_sold": 115.0,
+      "revenue_pkr": 1437500.0,
+      "revenue_share_pct": 9.73
+    },
+    {
+      "category": "Electronics",
+      "product_name": "Microwave Oven",
+      "sale_lines": 48,
+      "units_sold": 48.0,
+      "revenue_pkr": 1152000.0,
+      "revenue_share_pct": 7.79
+    },
+    {
+      "category": "Electronics",
+      "product_name": "Air Cooler",
+      "sale_lines": 59,
+      "units_sold": 59.0,
+      "revenue_pkr": 1091500.0,
+      "revenue_share_pct": 7.38
+    },
+    {
+      "category": "Electronics",
+      "product_name": "Ceiling Fan",
+      "sale_lines": 68,
+      "units_sold": 98.0,
+      "revenue_pkr": 952000.0,
+      "revenue_share_pct": 6.44
+    },
+    {
+      "category": "Home & Kitchen",
+      "product_name": "Non-stick Cookware Set",
+      "sale_lines": 60,
+      "units_sold": 91.0,
+      "revenue_pkr": 809900.0,
+      "revenue_share_pct": 5.48
+    },
+    {
+      "category": "Home & Kitchen",
+      "product_name": "Pressure Cooker",
+      "sale_lines": 56,
+      "units_sold": 81.0,
+      "revenue_pkr": 550800.0,
+      "revenue_share_pct": 3.73
+    },
+    {
+      "category": "Home & Kitchen",
+      "product_name": "Curtain Set",
+      "sale_lines": 58,
+      "units_sold": 91.0,
+      "revenue_pkr": 473200.0,
+      "revenue_share_pct": 3.2
+    },
+    {
+      "category": "Home & Kitchen",
+      "product_name": "Sofa Cover Set",
+      "sale_lines": 59,
+      "units_sold": 87.0,
+      "revenue_pkr": 400200.0,
+      "revenue_share_pct": 2.71
+    },
+    {
+      "category": "Groceries",
+      "product_name": "Ghee 5kg",
+      "sale_lines": 63,
+      "units_sold": 104.0,
+      "revenue_pkr": 353600.0,
+      "revenue_share_pct": 2.39
+    },
+    {
+      "category": "Clothing",
+      "product_name": "Kurti 2pc",
+      "sale_lines": 54,
+      "units_sold": 80.0,
+      "revenue_pkr": 304000.0,
+      "revenue_share_pct": 2.06
+    },
+    {
+      "category": "Clothing",
+      "product_name": "Men Kurta",
+      "sale_lines": 57,
+      "units_sold": 81.0,
+      "revenue_pkr": 275400.0,
+      "revenue_share_pct": 1.86
+    },
+    {
+      "category": "Clothing",
+      "product_name": "Formal Shirt",
+      "sale_lines": 63,
+      "units_sold": 96.0,
+      "revenue_pkr": 268800.0,
+      "revenue_share_pct": 1.82
+    },
+    {
+      "category": "Clothing",
+      "product_name": "Winter Shawl",
+      "sale_lines": 67,
+      "units_sold": 98.0,
+      "revenue_pkr": 254800.0,
+      "revenue_share_pct": 1.72
+    },
+    {
+      "category": "Groceries",
+      "product_name": "Basmati Rice 5kg",
+      "sale_lines": 67,
+      "units_sold": 121.0,
+      "revenue_pkr": 190050.0,
+      "revenue_share_pct": 1.29
+    },
+    {
+      "category": "Clothing",
+      "product_name": "Kids Suit",
+      "sale_lines": 58,
+      "units_sold": 87.0,
+      "revenue_pkr": 182700.0,
+      "revenue_share_pct": 1.24
+    },
+    {
+      "category": "Groceries",
+      "product_name": "Atta 10kg",
+      "sale_lines": 53,
+      "units_sold": 110.0,
+      "revenue_pkr": 126500.0,
+      "revenue_share_pct": 0.86
+    },
+    {
+      "category": "Groceries",
+      "product_name": "Sugar 5kg",
+      "sale_lines": 61,
+      "units_sold": 157.0,
+      "revenue_pkr": 100480.0,
+      "revenue_share_pct": 0.68
+    },
+    {
+      "category": "Groceries",
+      "product_name": "Tea 500g",
+      "sale_lines": 57,
+      "units_sold": 125.0,
+      "revenue_pkr": 85000.0,
+      "revenue_share_pct": 0.58
+    }
+  ],
+  "new_vs_returning": [
+    {
+      "customer_type": "new",
+      "sale_lines": 285,
+      "orders": 278,
+      "customers": 276,
+      "revenue_pkr": 3207490.0,
+      "revenue_share_pct": 21.7,
+      "avg_line_pkr": 11254.35
+    },
+    {
+      "customer_type": "returning",
+      "sale_lines": 915,
+      "orders": 596,
+      "customers": 238,
+      "revenue_pkr": 11573440.0,
+      "revenue_share_pct": 78.3,
+      "avg_line_pkr": 12648.57
+    }
+  ],
+  "price_history": [
+    {
+      "product_id": "PRD-09",
+      "product_name": "Air Cooler",
+      "version_no": 1,
+      "price_pkr": 18500.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 59,
+      "revenue_pkr": 1091500.0
+    },
+    {
+      "product_id": "PRD-02",
+      "product_name": "Atta 10kg",
+      "version_no": 1,
+      "price_pkr": 1150.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 53,
+      "revenue_pkr": 126500.0
+    },
+    {
+      "product_id": "PRD-01",
+      "product_name": "Basmati Rice 5kg",
+      "version_no": 1,
+      "price_pkr": 1500.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "2025-06-30",
+      "is_current": 0,
+      "sale_lines": 38,
+      "revenue_pkr": 96000.0
+    },
+    {
+      "product_id": "PRD-01",
+      "product_name": "Basmati Rice 5kg",
+      "version_no": 2,
+      "price_pkr": 1650.0,
+      "valid_from": "2025-07-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 29,
+      "revenue_pkr": 94050.0
+    },
+    {
+      "product_id": "PRD-10",
+      "product_name": "Ceiling Fan",
+      "version_no": 1,
+      "price_pkr": 9200.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "2025-03-31",
+      "is_current": 0,
+      "sale_lines": 20,
+      "revenue_pkr": 239200.0
+    },
+    {
+      "product_id": "PRD-10",
+      "product_name": "Ceiling Fan",
+      "version_no": 2,
+      "price_pkr": 9900.0,
+      "valid_from": "2025-04-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 48,
+      "revenue_pkr": 712800.0
+    },
+    {
+      "product_id": "PRD-15",
+      "product_name": "Curtain Set",
+      "version_no": 1,
+      "price_pkr": 5200.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 58,
+      "revenue_pkr": 473200.0
+    },
+    {
+      "product_id": "PRD-11",
+      "product_name": "Dinner Set 32pc",
+      "version_no": 1,
+      "price_pkr": 12500.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 73,
+      "revenue_pkr": 1437500.0
+    },
+    {
+      "product_id": "PRD-20",
+      "product_name": "Formal Shirt",
+      "version_no": 1,
+      "price_pkr": 2800.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 63,
+      "revenue_pkr": 268800.0
+    },
+    {
+      "product_id": "PRD-03",
+      "product_name": "Ghee 5kg",
+      "version_no": 1,
+      "price_pkr": 3400.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 63,
+      "revenue_pkr": 353600.0
+    },
+    {
+      "product_id": "PRD-19",
+      "product_name": "Kids Suit",
+      "version_no": 1,
+      "price_pkr": 2100.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 58,
+      "revenue_pkr": 182700.0
+    },
+    {
+      "product_id": "PRD-16",
+      "product_name": "Kurti 2pc",
+      "version_no": 1,
+      "price_pkr": 3800.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 54,
+      "revenue_pkr": 304000.0
+    },
+    {
+      "product_id": "PRD-07",
+      "product_name": "LED TV 43in",
+      "version_no": 1,
+      "price_pkr": 46000.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "2025-08-31",
+      "is_current": 0,
+      "sale_lines": 48,
+      "revenue_pkr": 2208000.0
+    },
+    {
+      "product_id": "PRD-07",
+      "product_name": "LED TV 43in",
+      "version_no": 2,
+      "price_pkr": 43500.0,
+      "valid_from": "2025-09-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 15,
+      "revenue_pkr": 652500.0
+    },
+    {
+      "product_id": "PRD-17",
+      "product_name": "Men Kurta",
+      "version_no": 1,
+      "price_pkr": 3400.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 57,
+      "revenue_pkr": 275400.0
+    },
+    {
+      "product_id": "PRD-08",
+      "product_name": "Microwave Oven",
+      "version_no": 1,
+      "price_pkr": 24000.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 48,
+      "revenue_pkr": 1152000.0
+    },
+    {
+      "product_id": "PRD-13",
+      "product_name": "Non-stick Cookware Set",
+      "version_no": 1,
+      "price_pkr": 8900.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 60,
+      "revenue_pkr": 809900.0
+    },
+    {
+      "product_id": "PRD-12",
+      "product_name": "Pressure Cooker",
+      "version_no": 1,
+      "price_pkr": 6800.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 56,
+      "revenue_pkr": 550800.0
+    },
+    {
+      "product_id": "PRD-06",
+      "product_name": "Smartphone 5G",
+      "version_no": 1,
+      "price_pkr": 52000.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 56,
+      "revenue_pkr": 2912000.0
+    },
+    {
+      "product_id": "PRD-14",
+      "product_name": "Sofa Cover Set",
+      "version_no": 1,
+      "price_pkr": 4600.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 59,
+      "revenue_pkr": 400200.0
+    },
+    {
+      "product_id": "PRD-04",
+      "product_name": "Sugar 5kg",
+      "version_no": 1,
+      "price_pkr": 640.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 61,
+      "revenue_pkr": 100480.0
+    },
+    {
+      "product_id": "PRD-05",
+      "product_name": "Tea 500g",
+      "version_no": 1,
+      "price_pkr": 680.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 57,
+      "revenue_pkr": 85000.0
+    },
+    {
+      "product_id": "PRD-18",
+      "product_name": "Winter Shawl",
+      "version_no": 1,
+      "price_pkr": 2600.0,
+      "valid_from": "2025-01-01",
+      "valid_to": "9999-12-31",
+      "is_current": 1,
+      "sale_lines": 67,
+      "revenue_pkr": 254800.0
+    }
+  ],
+  "channel_store": [
+    {
+      "store_name": "Khyber Mart \u2014 Main Bazaar",
+      "channel": "Store",
+      "sale_lines": 264,
+      "orders": 162,
+      "revenue_pkr": 2918080.0,
+      "revenue_share_pct": 19.74
+    },
+    {
+      "store_name": "Khyber Mart \u2014 University Road",
+      "channel": "Store",
+      "sale_lines": 221,
+      "orders": 132,
+      "revenue_pkr": 2854920.0,
+      "revenue_share_pct": 19.31
+    },
+    {
+      "store_name": "Khyber Mart \u2014 Main Bazaar",
+      "channel": "Online",
+      "sale_lines": 179,
+      "orders": 112,
+      "revenue_pkr": 2301050.0,
+      "revenue_share_pct": 15.57
+    },
+    {
+      "store_name": "Khyber Mart \u2014 University Road",
+      "channel": "Online",
+      "sale_lines": 147,
+      "orders": 87,
+      "revenue_pkr": 1975740.0,
+      "revenue_share_pct": 13.37
+    },
+    {
+      "store_name": "Khyber Mart \u2014 Saddar",
+      "channel": "Store",
+      "sale_lines": 132,
+      "orders": 81,
+      "revenue_pkr": 1893020.0,
+      "revenue_share_pct": 12.81
+    },
+    {
+      "store_name": "Khyber Mart \u2014 Main Bazaar",
+      "channel": "WhatsApp",
+      "sale_lines": 103,
+      "orders": 62,
+      "revenue_pkr": 1208560.0,
+      "revenue_share_pct": 8.18
+    },
+    {
+      "store_name": "Khyber Mart \u2014 Saddar",
+      "channel": "Online",
+      "sale_lines": 73,
+      "orders": 45,
+      "revenue_pkr": 659430.0,
+      "revenue_share_pct": 4.46
+    },
+    {
+      "store_name": "Khyber Mart \u2014 University Road",
+      "channel": "WhatsApp",
+      "sale_lines": 52,
+      "orders": 29,
+      "revenue_pkr": 551820.0,
+      "revenue_share_pct": 3.73
+    },
+    {
+      "store_name": "Khyber Mart \u2014 Saddar",
+      "channel": "WhatsApp",
+      "sale_lines": 29,
+      "orders": 19,
+      "revenue_pkr": 418310.0,
+      "revenue_share_pct": 2.83
+    }
+  ],
+  "price_changes": [
+    {
+      "product_id": "PRD-01",
+      "product_name": "Basmati Rice 5kg",
+      "old_price_pkr": 1500.0,
+      "new_price_pkr": 1650.0,
+      "effective_from": "2025-07-01"
+    },
+    {
+      "product_id": "PRD-10",
+      "product_name": "Ceiling Fan",
+      "old_price_pkr": 9200.0,
+      "new_price_pkr": 9900.0,
+      "effective_from": "2025-04-01"
+    },
+    {
+      "product_id": "PRD-07",
+      "product_name": "LED TV 43in",
+      "old_price_pkr": 46000.0,
+      "new_price_pkr": 43500.0,
+      "effective_from": "2025-09-01"
+    }
+  ]
+}
