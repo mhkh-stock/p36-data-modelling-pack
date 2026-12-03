@@ -467,8 +467,11 @@ def main():
                  "Peshawar")
     cov["A2"].font = SUB_FONT
     cov.merge_cells("A3:F3")
-    cov["A3"] = ("Every number below is a live formula on the Monthly "
-                 "Revenue, Category Mix, Fact Sample and Dim Product sheets")
+    cov["A3"] = ("Most numbers below are live formulas on the Monthly "
+                 "Revenue, Category Mix, Fact Sample and Dim Product sheets"
+                 " — customers who bought (276) and the returning share "
+                 "(78.3%) are values from the model, because no sheet "
+                 "holds them as a total")
     cov["A3"].font = SMALL_FONT
 
     section_head(cov, 4, "THE MODEL AT A GLANCE")
@@ -526,7 +529,8 @@ def main():
         ("Top category share",
          "=MAX('Category Mix'!E2:E5)", "pct",
          "largest share on the Category Mix sheet"),
-        ("SCD Type 2 price changes", None, "num",
+        ("SCD Type 2 price changes",
+         "=COUNTIF('Dim Product'!I2:I24,2)", "num",
          "Ceiling Fan, Basmati Rice 5kg, LED TV 43in — see Dim Product"),
         ("Returning-customer share", None, "pct",
          "returning revenue ÷ total revenue"),

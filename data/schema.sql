@@ -18,7 +18,8 @@
 -- the business can still find its own codes. The .db rebuilds from
 -- the scripts and is never committed.
 -- Run: sqlite3 data/processed/khyber.db < data/schema.sql
--- (or via src/load_data.py, which runs the schema + all sql/ files).
+-- (or via src/load_data.py, which runs the schema; the five
+-- sql/ files are run by src/run_queries.py, not by load_data.py).
 
 DROP TABLE IF EXISTS fact_sales;
 DROP TABLE IF EXISTS dim_date;

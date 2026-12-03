@@ -434,7 +434,8 @@ def main():
                             "Data Dictionary"],
           str(wb.sheetnames))
     cov = wb["Model Summary"]
-    for cell in ("C7", "C8", "C9", "C11", "C12", "C13", "C14", "C15", "C18"):
+    for cell in ("C7", "C8", "C9", "C11", "C12", "C13", "C14", "C15", "C16",
+                 "C18"):
         check(f"workbook: Model Summary {cell} is a live formula",
               isinstance(cov[cell].value, str) and cov[cell].value.startswith("="),
               str(cov[cell].value))
@@ -460,8 +461,16 @@ def main():
           len(cov._images) == 2, str(len(cov._images)))
     check("workbook: Model Summary C10 (customers) is the value 276",
           cov["C10"].value == 276, str(cov["C10"].value))
-    check("workbook: Model Summary C16 (SCD2 changes) is the value 3",
-          cov["C16"].value == 3, str(cov["C16"].value))
+    check("workbook: Model Summary C16 (SCD2 changes) is a COUNTIF formula",
+          isinstance(cov["C16"].value, str)
+          and cov["C16"].value.startswith("=COUNTIF("),
+          str(cov["C16"].value))
+    check("workbook: Model Summary A3 no longer claims every number is a "
+          "live formula",
+          isinstance(cov["A3"].value, str)
+          and cov["A3"].value.startswith("Most numbers below are live "
+                                         "formulas"),
+          str(cov["A3"].value))
     mr = wb["Monthly Revenue"]
     for cell in ("B14", "C14", "E14", "F14", "H14", "G3", "H2"):
         check(f"workbook: Monthly Revenue {cell} is a live formula",
@@ -510,7 +519,32 @@ def main():
                         "xlsx", "--outdir", str(recalc_dir), str(XLSX)],
                        capture_output=True, text=True, timeout=180)
     check("libreoffice recalc ran", r.returncode == 0, r.stderr.strip()[:200])
-    wb2 = load_workbook(recalc_dir / XLSX.name, data_only=True)
+    # A LibreOffice conversion very occasionally drops an embedded image
+    # (observed once: the recalc'd file referenced a missing
+    # xl/media/image1.png and openpyxl crashed on load). The values are
+    # what this section verifies, so retry the conversion once instead
+    # of dying on a transient bad file — and fail loudly, not crash,
+    # if it is still unreadable.
+    try:
+        wb2 = load_workbook(recalc_dir / XLSX.name, data_only=True)
+    except Exception as e:
+        r = subprocess.run(["soffice", "--headless", "--calc", "--convert-to",
+                            "xlsx", "--outdir", str(recalc_dir), str(XLSX)],
+                           capture_output=True, text=True, timeout=180)
+        check("libreoffice recalc retry ran after a bad first conversion",
+              r.returncode == 0, r.stderr.strip()[:200])
+        try:
+            wb2 = load_workbook(recalc_dir / XLSX.name, data_only=True)
+        except Exception as e2:
+            check("libreoffice recalc workbook loads", False,
+                  f"first: {e}; retry: {e2}")
+            shutil.rmtree(recalc_dir)
+            conn.close()
+            print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+            print(f"{len(FAILURES)} FAILURES:")
+            for f in FAILURES:
+                print(f"  - {f}")
+            return 1
     v2, mr2, cm2 = wb2["Model Summary"], wb2["Monthly Revenue"], wb2["Category Mix"]
     fs2, dp2, dc2 = wb2["Fact Sample"], wb2["Dim Product"], wb2["Dim Customer"]
     check("recalc: Model Summary total revenue = 14,780,930",
@@ -535,6 +569,8 @@ def main():
           close(v2["C14"].value, 8_968_000.0), str(v2["C14"].value))
     check("recalc: Model Summary top category share = 60.67%",
           close(v2["C15"].value, 0.6067, 0.0005), str(v2["C15"].value))
+    check("recalc: Model Summary SCD2 changes (COUNTIF) = 3",
+          v2["C16"].value == 3, str(v2["C16"].value))
     check("recalc: Model Summary returning share = 78.3%",
           close(v2["C17"].value, 0.783, 0.0005), str(v2["C17"].value))
     check("recalc: Model Summary units sold = 1,848",
@@ -636,6 +672,23 @@ def main():
     check("schema: has SCD2 columns valid_from/valid_to/is_current",
           "valid_from" in schema and "valid_to" in schema
           and "is_current" in schema)
+    # The suite's size is part of the pack's claim (README states the
+    # exact count): fail loudly if checks ever go missing in bulk.
+    # (A floor, not the exact number, so adding a check never breaks it.)
+    check("suite: at least 350 checks ran", CHECKS >= 350,
+          f"only {CHECKS} checks ran")
+    check("schema: comment no longer claims load_data.py runs the sql/ files",
+          "runs the schema + all sql/ files" not in schema)
+    check("schema: comment says run_queries.py runs the sql/ files",
+          "run_queries.py" in schema)
+    sql03 = (ROOT / "sql" / "03_new_vs_returning.sql").read_text()
+    check("sql 03: 'new' is defined by the first order DATE, not a month",
+          "first order date" in sql03 and "sale's month" not in sql03)
+    reqs = (ROOT / "requirements.txt").read_text()
+    check("requirements: matplotlib 3.8.4 (3.6.3 has no Python 3.12 wheel)",
+          "matplotlib==3.8.4" in reqs and "matplotlib==3.6.3" not in reqs)
+    check("requirements: numpy is pinned (build_charts.py imports it)",
+          "numpy==" in reqs)
 
     conn.close()
     print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")

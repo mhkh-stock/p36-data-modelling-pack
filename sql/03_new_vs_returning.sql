@@ -1,8 +1,8 @@
 -- P36 — 03_new_vs_returning.sql: Q3 + Q8 — how much revenue comes
 -- from new vs returning customers, and how often customers buy.
--- "New" = the customer's FIRST-EVER order in this model (their
--- first order date = the sale's month); "returning" = any later
--- order. The first-order date is computed from the fact itself, so
+-- "New" = the customer's FIRST-EVER order in this model: a sale line
+-- counts as new when its date is the customer's first order date
+-- (their first date_key in the fact); "returning" = any later order. The first-order date is computed from the fact itself, so
 -- the answer stays true even though dim_customer is Type 1 and
 -- keeps no segment history.
 -- Run: sqlite3 data/processed/khyber.db < sql/03_new_vs_returning.sql
