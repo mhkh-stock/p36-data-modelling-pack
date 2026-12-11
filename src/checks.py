@@ -81,6 +81,11 @@ def main():
     ]
     for f in expected:
         check(f"file exists: {f}", (ROOT / f).exists())
+    if FAILURES:
+        print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+        print("FAIL: rebuild the pack first (generate, load, queries, "
+              "diagram, charts, workbook, report)")
+        return 1
 
     # ================= 2. Raw CSVs =================
     sales = read_csv("sales_SAMPLE.csv")
@@ -434,7 +439,7 @@ def main():
                             "Data Dictionary"],
           str(wb.sheetnames))
     cov = wb["Model Summary"]
-    for cell in ("C7", "C8", "C9", "C11", "C12", "C13", "C14", "C15", "C16",
+    for cell in ("C7", "C8", "C11", "C12", "C13", "C14", "C15", "C16",
                  "C18"):
         check(f"workbook: Model Summary {cell} is a live formula",
               isinstance(cov[cell].value, str) and cov[cell].value.startswith("="),
@@ -515,6 +520,10 @@ def main():
     if recalc_dir.exists():
         shutil.rmtree(recalc_dir)
     recalc_dir.mkdir()
+    if shutil.which("soffice") is None:
+        check("libreoffice recalc ran", False, "soffice not on PATH")
+        print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+        return 1
     r = subprocess.run(["soffice", "--headless", "--calc", "--convert-to",
                         "xlsx", "--outdir", str(recalc_dir), str(XLSX)],
                        capture_output=True, text=True, timeout=180)
@@ -612,6 +621,10 @@ def main():
     check("pdf: exists and is over 20 KB",
           PDF.exists() and PDF.stat().st_size > 20_000,
           f"{PDF.stat().st_size} bytes" if PDF.exists() else "missing")
+    if shutil.which("pdfinfo") is None or shutil.which("pdftotext") is None:
+        check("pdf tools available", False, "pdfinfo/pdftotext not on PATH")
+        print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")
+        return 1
     r = subprocess.run(["pdfinfo", str(PDF)], capture_output=True, text=True)
     pages = [ln for ln in r.stdout.splitlines() if ln.startswith("Pages:")]
     n_pages = int(pages[0].split(":")[1]) if pages else 0
@@ -675,8 +688,6 @@ def main():
     # The suite's size is part of the pack's claim (README states the
     # exact count): fail loudly if checks ever go missing in bulk.
     # (A floor, not the exact number, so adding a check never breaks it.)
-    check("suite: at least 350 checks ran", CHECKS >= 350,
-          f"only {CHECKS} checks ran")
     check("schema: comment no longer claims load_data.py runs the sql/ files",
           "runs the schema + all sql/ files" not in schema)
     check("schema: comment says run_queries.py runs the sql/ files",
@@ -690,6 +701,42 @@ def main():
     check("requirements: numpy is pinned (build_charts.py imports it)",
           "numpy==" in reqs)
 
+    # ================= Round-2 regression =================
+    load_src = (ROOT / "src" / "load_data.py").read_text()
+    check("round2: stores/channels derived from sales, not a fixed list",
+          "KNOWN_STORES" in load_src and "STORES = [" not in load_src
+          and 'CHANNELS = ["Store"' not in load_src)
+    check("round2: dim_date spans the years in the sales file",
+          "first_year" in load_src and "while d.year == 2025" not in load_src)
+    check("round2: load validates before replacing the database",
+          "tmp_db" in load_src and "unknown customer" in load_src)
+    rq_src = (ROOT / "src" / "run_queries.py").read_text()
+    check("round2: Q4 answer computed from price changes",
+          "Three products changed price in 2025" not in rq_src)
+    check("round2: period computed from monthly results",
+          summary["period"] == "Jan 2025–Dec 2025", summary["period"])
+    check("round2: orders counted distinct, not summed by month",
+          "COUNT(DISTINCT order_id) FROM fact_sales" in rq_src)
+    charts_src = (ROOT / "src" / "build_charts.py").read_text()
+    check("round2: chart categories come from the data",
+          'cats = ["Electronics"' not in charts_src
+          and "PALETTE" in charts_src)
+    diagram_src = (ROOT / "src" / "build_diagram.py").read_text()
+    check("round2: diagram row counts come from the summary",
+          "(1,200 rows)" not in diagram_src
+          and "counts['sale_lines']" in diagram_src)
+    wb_src = (ROOT / "src" / "build_workbook.py").read_text()
+    check("round2: workbook ranges follow the data shape",
+          "SUM(B2:B13)" not in wb_src and "I2:I24" not in wb_src
+          and "m_last" in wb_src)
+    report_src = (ROOT / "src" / "build_report.py").read_text()
+    check("round2: report headings computed, no typed sample facts",
+          "August best, January worst" not in report_src
+          and "Electronics is the business" not in report_src
+          and "single product line" not in report_src)
+
+    check("suite: at least 350 checks ran", CHECKS >= 350,
+          f"only {CHECKS} checks ran")
     conn.close()
     print(f"\n{CHECKS - len(FAILURES)}/{CHECKS} checks passed")
     if FAILURES:

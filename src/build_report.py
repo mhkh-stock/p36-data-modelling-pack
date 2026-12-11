@@ -3,7 +3,7 @@
 Page 1: the model (grain, star schema diagram) + headline numbers.
 Page 2: the worked example's answers — the 10 business questions,
 monthly revenue, category mix, new vs returning.
-Page 3: the SCD story (the 3 price changes, old vs new price
+Page 3: the SCD story (the price changes, old vs new price
 revenue) + the method + how the client reuses it.
 
 Every number comes from outputs/model_summary.json (which comes
@@ -38,6 +38,12 @@ def money(n):
 
 
 def main():
+    for needed in ("model_summary.json", "business_questions_answers.csv",
+                   "er_diagram.png", "scd2_timeline.png"):
+        if not (ROOT / "outputs" / needed).exists():
+            print(f"FAIL: outputs/{needed} is missing — run the earlier "
+                  f"steps first (load, queries, diagram, charts)")
+            return 1
     s = json.loads((ROOT / "outputs" / "model_summary.json").read_text())
     rev = s["revenue"]
     counts = s["counts"]
@@ -85,7 +91,7 @@ def main():
     # ---- KPI table ----
     kpi_rows = [
         ("Sale lines (fact rows)", f"{counts['sale_lines']:,}",
-         "one row = one sale line, Jan–Dec 2025"),
+         f"one row = one sale line, {s['period']}"),
         ("Orders", f"{counts['orders']:,}",
          f"{counts['customers_who_bought']} customers bought"),
         ("Total revenue", money(rev["total_revenue_pkr"]),
@@ -222,7 +228,7 @@ def main():
 
     flow = [
         Paragraph("Khyber Mart — data modelling report", styles["title"]),
-        Paragraph("Data Modelling Pack  ·  January–December 2025  ·  "
+        Paragraph(f"Data Modelling Pack  ·  {s['period']}  ·  "
                   "SAMPLE data — fictional general store, Peshawar",
                   styles["sub"]),
         Paragraph(f"A shop that wants a warehouse it can actually build "
@@ -241,11 +247,16 @@ def main():
         Paragraph("Grain: <b>one row of fact_sales = one sale line</b> "
                   "(one order, one product, one day, one store, one "
                   "channel). The five dimensions hang off it on surrogate "
-                  "keys: dim_date (365 days of 2025), dim_product (20 "
-                  "products, 23 versions — SCD Type 2 on price), "
-                  "dim_customer (300 customers — SCD Type 1 on segment), "
-                  "dim_store (3 shops) and dim_channel (Store / Online / "
-                  "WhatsApp). Natural keys (product_id, customer_id) stay "
+                  f"keys: dim_date ({counts['dim_date_rows']:,} days), "
+                  f"dim_product ({counts['dim_products_distinct']} "
+                  f"products, {counts['dim_products']} versions — SCD "
+                  f"Type 2 on price), dim_customer "
+                  f"({counts['dim_customers']} customers — SCD Type 1 on "
+                  f"segment), dim_store ({counts['dim_stores']} shops) "
+                  f"and dim_channel ("
+                  + " / ".join(sorted({r['channel']
+                                       for r in s['channel_store']}))
+                  + "). Natural keys (product_id, customer_id) stay "
                   "as attributes, so the business can still find its own "
                   "codes; the surrogate keys are what the joins use.",
                   styles["body"]),
@@ -263,25 +274,30 @@ def main():
         flow.append(Paragraph(
             f"<b>{q['question_id']}.</b> {q['business_question']} — "
             f"{q['answer']}", styles["body"]))
-    flow += section("3 · Monthly revenue — August best, January worst",
+    flow += section(f"3 · Monthly revenue — "
+                    f"{MONTH_NAMES[rev['best_month'][5:]]} best, "
+                    f"{MONTH_NAMES[rev['worst_month'][5:]]} worst",
                     f"Revenue runs from {money(rev['worst_month_revenue_pkr'])} "
                     f"in {MONTH_NAMES[rev['worst_month'][5:]]} to "
                     f"{money(rev['best_month_revenue_pkr'])} in "
                     f"{MONTH_NAMES[rev['best_month'][5:]]}. The shape is "
-                    f"not a steady climb: February beats March, November "
-                    f"is the second-weakest month. A model that only kept "
+                    f"not a steady climb — the monthly table below shows "
+                    f"the ups and downs. A model that only kept "
                     f"monthly totals could show this; a model that keeps "
                     f"the grain can also say <i>why</i> — which category "
                     f"and which channel moved each month.")
     flow.append(monthly_table)
-    flow += section("4 · Category mix — Electronics is the business",
+    flow += section(f"4 · Category mix — {rev['top_category']} leads",
                     f"{rev['top_category']} brings "
                     f"{money(rev['top_category_revenue_pkr'])} — "
                     f"{rev['top_category_share_pct']:.1f}% of all revenue "
-                    f"— from a single product line led by "
+                    f"— led by "
                     f"{rev['top_product']} "
-                    f"({money(rev['top_product_revenue_pkr'])}). Groceries "
-                    f"sell the most units but the least money: the model "
+                    f"({money(rev['top_product_revenue_pkr'])}). "
+                    f"{max(s['category_mix'], key=lambda r: r['units_sold'])['category']} "
+                    f"sells the most units in its top product while "
+                    f"{min(s['category_revenue'], key=s['category_revenue'].get)} "
+                    f"brings the least category revenue: the model "
                     f"keeps units and revenue apart on purpose, because a "
                     f"question about 'what sells most' has two different "
                     f"answers and the shop needs both.")
@@ -300,8 +316,10 @@ def main():
                     f"average each of the {counts['customers_who_bought']} "
                     f"buying customers placed "
                     f"{rev['avg_orders_per_customer']} orders in the year.")
-    flow += section("6 · The SCD story — three real price changes",
-                    "Three products changed price in 2025. Each change "
+    flow += section(f"6 · The SCD story — "
+                    f"{counts['scd2_products_changed']} price changes",
+                    f"{counts['scd2_products_changed']} product(s) changed "
+                    f"price in the period. Each change "
                     "closed the old product version and opened a new one, "
                     "so a sale before the change still carries the old "
                     "price and a sale after it carries the new one. The "
@@ -316,7 +334,7 @@ def main():
                     "overwritten — because no question in this model asks "
                     "what segment a customer was in last March; "
                     f"{counts['scd1_segment_changes_2025']} customers "
-                    f"changed segment in 2025 and the old values are gone "
+                    f"changed segment and the old values are gone "
                     f"by design, not by accident.")
     flow.append(scd_table)
     flow.append(Image(str(ROOT / "outputs" / "scd2_timeline.png"),
@@ -348,8 +366,10 @@ def main():
                     "kept, runnable answers, not screenshots.")
     flow.append(Spacer(1, 4 * mm))
     flow.append(Paragraph(
-        "SAMPLE — Khyber Mart is fictional; the 1,200 sale lines are "
-        "generated with seed 36, and the 3 price changes were set on "
+        f"SAMPLE — Khyber Mart is fictional; the "
+        f"{counts['sale_lines']:,} sale lines are generated with seed "
+        f"36, and the {counts['scd2_products_changed']} price changes "
+        f"were set on "
         "purpose so the SCD Type 2 history could be proven against them. "
         "What is real is the method: the same question → grain → fact → "
         "dimension → SCD steps, the same schema and the same five queries "

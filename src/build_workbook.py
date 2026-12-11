@@ -10,9 +10,9 @@ Sheets:
                         each, and its computed answer
   Fact Sample         — the first 100 fact rows (line amount is a
                         live =qty x price formula on every row)
-  Dim Product         — all 23 SCD2 versions, incl. the 3 price
+  Dim Product         — all SCD2 versions, incl. the price
                         changes, with live totals
-  Dim Customer        — all 300 customers (Type 1: current segment)
+  Dim Customer        — all customers (Type 1: current segment)
   Monthly Revenue     — 12 months + TOTAL, live share/variance
   Category Mix        — 4 categories + TOTAL, live shares
   Data Dictionary     — every table + column + rule
@@ -82,6 +82,14 @@ def section_head(ws, row, text, ncols=6):
 
 
 def main():
+    for needed in (DB, ROOT / "outputs" / "model_summary.json",
+                   ROOT / "outputs" / "business_questions_answers.csv",
+                   ROOT / "outputs" / "er_diagram.png",
+                   ROOT / "outputs" / "scd2_timeline.png"):
+        if not needed.exists():
+            print(f"FAIL: {needed.name} is missing — run load_data, "
+                  f"run_queries, build_diagram and build_charts first")
+            return 1
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     monthly = [dict(r) for r in conn.execute(
@@ -125,6 +133,16 @@ def main():
         for row in csv.DictReader(f):
             answers[row["question_id"]] = row
 
+    m_last = 1 + len(monthly)
+    m_total = m_last + 1
+    c_last = 1 + len(cat_totals)
+    c_total = c_last + 1
+    f_last = 1 + len(fact_sample)
+    p_last = 1 + len(products)
+    p_total = p_last + 1
+    cu_last = 1 + len(customers)
+    cu_total = cu_last + 1
+    counts0 = s["counts"]
     wb = Workbook()
 
     # ================= Monthly Revenue =================
@@ -149,7 +167,7 @@ def main():
         else:
             ws.cell(row=r, column=7, value=f"=E{r}/E{r - 1}-1")
         ws.cell(row=r, column=7).number_format = PCT_FMT
-        ws.cell(row=r, column=8, value=f"=IF(E$14=0,\"\",E{r}/E$14)")
+        ws.cell(row=r, column=8, value=f"=IF(E${m_total}=0,\"\",E{r}/E${m_total})")
         ws.cell(row=r, column=8).number_format = PCT_FMT
         for c in (2, 3, 4, 6):
             ws.cell(row=r, column=c).number_format = '#,##0'
@@ -157,11 +175,11 @@ def main():
         for c in range(1, len(headers) + 1):
             ws.cell(row=r, column=c).border = BOX
             ws.cell(row=r, column=c).font = BODY_FONT
-    r = 14
+    r = m_total
     ws.cell(row=r, column=1, value="TOTAL").font = Font(bold=True, size=11)
-    for c, f in ((2, "=SUM(B2:B13)"), (3, "=SUM(C2:C13)"),
-                 (5, "=SUM(E2:E13)"), (6, "=SUM(F2:F13)"),
-                 (8, "=SUM(H2:H13)")):
+    for c, f in ((2, f"=SUM(B2:B{m_last})"), (3, f"=SUM(C2:C{m_last})"),
+                 (5, f"=SUM(E2:E{m_last})"), (6, f"=SUM(F2:F{m_last})"),
+                 (8, f"=SUM(H2:H{m_last})")):
         ws.cell(row=r, column=c, value=f).font = Font(bold=True, size=11)
         ws.cell(row=r, column=c).number_format = \
             '#,##0' if c in (2, 3, 6) else (PKR_FMT if c == 5 else PCT_FMT)
@@ -191,7 +209,7 @@ def main():
         wc.cell(row=r, column=2, value=cat_lines[cat])
         wc.cell(row=r, column=3, value=cat_units[cat])
         wc.cell(row=r, column=4, value=cat_totals[cat])
-        wc.cell(row=r, column=5, value=f"=IF(D$6=0,\"\",D{r}/D$6)")
+        wc.cell(row=r, column=5, value=f"=IF(D${c_total}=0,\"\",D{r}/D${c_total})")
         wc.cell(row=r, column=5).number_format = PCT_FMT
         for c in (2, 3):
             wc.cell(row=r, column=c).number_format = '#,##0'
@@ -199,10 +217,10 @@ def main():
         for c in range(1, len(cheaders) + 1):
             wc.cell(row=r, column=c).border = BOX
             wc.cell(row=r, column=c).font = BODY_FONT
-    r = 6
+    r = c_total
     wc.cell(row=r, column=1, value="TOTAL").font = Font(bold=True, size=11)
-    for c, f in ((2, "=SUM(B2:B5)"), (3, "=SUM(C2:C5)"),
-                 (4, "=SUM(D2:D5)"), (5, "=SUM(E2:E5)")):
+    for c, f in ((2, f"=SUM(B2:B{c_last})"), (3, f"=SUM(C2:C{c_last})"),
+                 (4, f"=SUM(D2:D{c_last})"), (5, f"=SUM(E2:E{c_last})")):
         wc.cell(row=r, column=c, value=f).font = Font(bold=True, size=11)
         wc.cell(row=r, column=c).number_format = \
             '#,##0' if c in (2, 3) else (PKR_FMT if c == 4 else PCT_FMT)
@@ -276,10 +294,10 @@ def main():
             wf.cell(row=r, column=c).border = BOX
             wf.cell(row=r, column=c).font = BODY_FONT
     r = 102
-    wf.cell(row=r, column=1, value="TOTAL (first 100 lines)").font = Font(bold=True, size=11)
-    wf.cell(row=r, column=7, value="=SUM(G2:G101)").font = Font(bold=True, size=11)
+    wf.cell(row=r, column=1, value=f"TOTAL (first {len(fact_sample)} lines)").font = Font(bold=True, size=11)
+    wf.cell(row=r, column=7, value=f"=SUM(G2:G{f_last})").font = Font(bold=True, size=11)
     wf.cell(row=r, column=7).number_format = '#,##0'
-    wf.cell(row=r, column=9, value="=SUM(I2:I101)").font = Font(bold=True, size=11)
+    wf.cell(row=r, column=9, value=f"=SUM(I2:I{f_last})").font = Font(bold=True, size=11)
     wf.cell(row=r, column=9).number_format = PKR_FMT
     for c in range(1, len(fheaders) + 1):
         wf.cell(row=r, column=c).border = BOX
@@ -319,15 +337,15 @@ def main():
         for c in range(1, len(pheaders) + 1):
             wp.cell(row=r, column=c).border = BOX
             wp.cell(row=r, column=c).font = BODY_FONT
-    r = 25
-    wp.cell(row=r, column=1, value="TOTAL (23 versions)").font = Font(bold=True, size=11)
-    wp.cell(row=r, column=8, value="=COUNTIF(H2:H24,1)").font = Font(bold=True, size=11)
-    wp.cell(row=r, column=10, value="=SUM(J2:J24)").font = Font(bold=True, size=11)
+    r = p_total
+    wp.cell(row=r, column=1, value=f"TOTAL ({len(products)} versions)").font = Font(bold=True, size=11)
+    wp.cell(row=r, column=8, value=f"=COUNTIF(H2:H{p_last},1)").font = Font(bold=True, size=11)
+    wp.cell(row=r, column=10, value=f"=SUM(J2:J{p_last})").font = Font(bold=True, size=11)
     wp.cell(row=r, column=10).number_format = '#,##0'
-    wp.cell(row=r, column=11, value="=SUM(K2:K24)").font = Font(bold=True, size=11)
+    wp.cell(row=r, column=11, value=f"=SUM(K2:K{p_last})").font = Font(bold=True, size=11)
     wp.cell(row=r, column=11).number_format = PKR_FMT
     wp.cell(row=r, column=3,
-           value="H25 = current versions (must be 20, one per product)").font = SMALL_FONT
+           value=f"H{p_total} = current versions (must be {counts0['dim_products_distinct']}, one per product)").font = SMALL_FONT
     for c in range(1, len(pheaders) + 1):
         wp.cell(row=r, column=c).border = BOX
         wp.cell(row=r, column=c).fill = LIGHT_FILL
@@ -357,12 +375,12 @@ def main():
         for c in range(1, len(cuheaders) + 1):
             wcu.cell(row=r, column=c).border = BOX
             wcu.cell(row=r, column=c).font = BODY_FONT
-    r = 302
+    r = cu_total
     wcu.cell(row=r, column=1, value="TOTAL").font = Font(bold=True, size=11)
-    wcu.cell(row=r, column=2, value="=COUNTA(B2:B301)").font = Font(bold=True, size=11)
-    wcu.cell(row=r, column=7, value="=SUM(G2:G301)").font = Font(bold=True, size=11)
+    wcu.cell(row=r, column=2, value=f"=COUNTA(B2:B{cu_last})").font = Font(bold=True, size=11)
+    wcu.cell(row=r, column=7, value=f"=SUM(G2:G{cu_last})").font = Font(bold=True, size=11)
     wcu.cell(row=r, column=3,
-            value="G302 = customers whose segment changed in 2025 "
+            value=f"G{cu_total} = customers whose segment changed "
                   "(Type 1: old segment not kept)").font = SMALL_FONT
     for c in range(1, len(cuheaders) + 1):
         wcu.cell(row=r, column=c).border = BOX
@@ -386,7 +404,7 @@ def main():
     rows = [
         ("TABLE", "COLUMN", "MEANING / RULE"),
         ("fact_sales", "sale_id",
-         "Sale-line key, S-nnnn (1,200 lines, Jan–Dec 2025). The grain: "
+         f"Sale-line key ({counts0['sale_lines']:,} lines, {s['period']}). The grain: "
          "one row = one sale line."),
         ("fact_sales", "date_key / product_key / customer_key / "
          "store_key / channel_key",
@@ -396,10 +414,10 @@ def main():
         ("fact_sales", "line_amount_pkr",
          "qty x unit_price — always. The workbook checks it with a formula."),
         ("dim_date", "date_key (YYYYMMDD)",
-         "Conformed calendar, 365 rows for 2025. month, quarter, "
+         f"Conformed calendar, {counts0['dim_date_rows']:,} rows. month, quarter, "
          "day_of_week, is_weekend."),
         ("dim_product", "product_key (surrogate)",
-         "One row per product VERSION. 20 products, 23 rows — 3 products "
+         f"One row per product VERSION. {counts0['dim_products_distinct']} products, {counts0['dim_products']} rows — {counts0['scd2_products_changed']} products "
          "have 2 versions."),
         ("dim_product", "valid_from / valid_to / is_current",
          "SCD Type 2: a price change closes the old row and opens a new "
@@ -407,17 +425,17 @@ def main():
         ("dim_product", "unit_price_pkr",
          "The price in that version. Old sales keep the old price."),
         ("dim_customer", "customer_key (surrogate)",
-         "One row per customer (300). Segment is SCD Type 1: overwritten, "
+         f"One row per customer ({counts0['dim_customers']}). Segment is SCD Type 1: overwritten, "
          "no history kept."),
         ("dim_customer", "segment_changed_2025",
-         "1 for the 24 customers whose segment changed in 2025 — the old "
+         f"1 for the {counts0['scd1_segment_changes_2025']} customers whose segment changed — the old "
          "segment is gone by design."),
         ("dim_store", "store_key / store_name / area",
-         "3 shops: Main Bazaar, University Road, Saddar."),
+         f"{counts0['dim_stores']} shops (see dim_store in the database)."),
         ("dim_channel", "channel_key / channel",
-         "Store / Online / WhatsApp."),
+         " / ".join(sorted({r['channel'] for r in s['channel_store']})) + "."),
         ("KPI — total revenue", "Model Summary C7",
-         "SUM of monthly revenue. PKR 14,780,930 in the SAMPLE."),
+         f"SUM of monthly revenue ({money(s['revenue']['total_revenue_pkr'])} in the SAMPLE)."),
         ("KPI — best / worst month", "Model Summary C11 / C12",
          "MAXIFS / MINIFS over monthly revenue, written with the _xlfn. "
          "prefix so LibreOffice recalculates them."),
@@ -426,7 +444,7 @@ def main():
         ("KPI — top category", "Model Summary C14",
          "MAX over the Category Mix revenue column."),
         ("KPI — returning share", "Model Summary C17",
-         "Returning-customer revenue ÷ total revenue (78.3% in the SAMPLE)."),
+         f"Returning-customer revenue ÷ total revenue ({s['revenue']['returning_customer_share_pct']:.1f}% in the SAMPLE)."),
         ("DATABASE", "data/processed/khyber.db",
          "SQLite star schema (fact_sales + 5 dimensions + 5 result tables). "
          "Rebuilds from the scripts; never uploaded."),
@@ -462,16 +480,18 @@ def main():
     cov["A1"] = "Khyber Mart — Data Modelling Pack"
     cov["A1"].font = TITLE_FONT
     cov.merge_cells("A2:F2")
-    cov["A2"] = ("January–December 2025  ·  From business questions to a "
+    cov["A2"] = (f"{s['period']}  ·  From business questions to a "
                  "star schema  ·  SAMPLE data — fictional general store, "
                  "Peshawar")
     cov["A2"].font = SUB_FONT
     cov.merge_cells("A3:F3")
     cov["A3"] = ("Most numbers below are live formulas on the Monthly "
                  "Revenue, Category Mix, Fact Sample and Dim Product sheets"
-                 " — customers who bought (276) and the returning share "
-                 "(78.3%) are values from the model, because no sheet "
-                 "holds them as a total")
+                 f" — customers who bought ({counts0['customers_who_bought']}), "
+                 f"orders and the returning share "
+                 f"({s['revenue']['returning_customer_share_pct']:.1f}%) are "
+                 f"values from the model, because no sheet holds them "
+                 f"as a total")
     cov["A3"].font = SMALL_FONT
 
     section_head(cov, 4, "THE MODEL AT A GLANCE")
@@ -499,42 +519,44 @@ def main():
     rev = s["revenue"]
     counts = s["counts"]
     cards = [
-        ("Total revenue (PKR)", "='Monthly Revenue'!E14", "PKR",
-         f"{counts['sale_lines']:,} sale lines, Jan–Dec 2025"),
-        ("Sale lines", "='Monthly Revenue'!B14", "num",
+        ("Total revenue (PKR)", f"='Monthly Revenue'!E{m_total}", "PKR",
+         f"{counts['sale_lines']:,} sale lines, {s['period']}"),
+        ("Sale lines", f"='Monthly Revenue'!B{m_total}", "num",
          f"{counts['orders']:,} orders"),
-        ("Orders", "='Monthly Revenue'!C14", "num",
+        ("Orders", None, "num",
          f"{counts['customers_who_bought']} customers bought"),
         ("Customers who bought", None, "num",
-         "276 of the 300 in dim_customer bought in 2025"),
+         f"{counts['customers_who_bought']} of the "
+         f"{counts['dim_customers']} in dim_customer bought"),
         ("Best month revenue (MAXIFS)",
-         "=_xlfn.MAXIFS('Monthly Revenue'!E2:E13,'Monthly Revenue'!E2:E13,\">0\")",
+         f"=_xlfn.MAXIFS('Monthly Revenue'!E2:E{m_last},'Monthly Revenue'!E2:E{m_last},\">0\")",
          "PKR",
-         "=\"Best month: \"&INDEX('Monthly Revenue'!A2:A13,MATCH(_xlfn.MAXIFS("
-         "'Monthly Revenue'!E2:E13,'Monthly Revenue'!E2:E13,\">0\"),"
-         "'Monthly Revenue'!E2:E13,0))"),
+         f"=\"Best month: \"&INDEX('Monthly Revenue'!A2:A{m_last},MATCH(_xlfn.MAXIFS("
+         f"'Monthly Revenue'!E2:E{m_last},'Monthly Revenue'!E2:E{m_last},\">0\"),"
+         f"'Monthly Revenue'!E2:E{m_last},0))"),
         ("Worst month revenue (MINIFS)",
-         "=_xlfn.MINIFS('Monthly Revenue'!E2:E13,'Monthly Revenue'!E2:E13,\">0\")",
+         f"=_xlfn.MINIFS('Monthly Revenue'!E2:E{m_last},'Monthly Revenue'!E2:E{m_last},\">0\")",
          "PKR",
-         "=\"Worst month: \"&INDEX('Monthly Revenue'!A2:A13,MATCH(_xlfn.MINIFS("
-         "'Monthly Revenue'!E2:E13,'Monthly Revenue'!E2:E13,\">0\"),"
-         "'Monthly Revenue'!E2:E13,0))"),
+         f"=\"Worst month: \"&INDEX('Monthly Revenue'!A2:A{m_last},MATCH(_xlfn.MINIFS("
+         f"'Monthly Revenue'!E2:E{m_last},'Monthly Revenue'!E2:E{m_last},\">0\"),"
+         f"'Monthly Revenue'!E2:E{m_last},0))"),
         ("Average monthly revenue (AGGREGATE)",
-         "=_xlfn.AGGREGATE(1,6,'Monthly Revenue'!E2:E13)", "PKR",
-         "average of the 12 monthly revenues, errors ignored"),
+         f"=_xlfn.AGGREGATE(1,6,'Monthly Revenue'!E2:E{m_last})", "PKR",
+         f"average of the {len(monthly)} monthly revenues, errors ignored"),
         ("Top category revenue (MAX)",
-         "=MAX('Category Mix'!D2:D5)", "PKR",
+         f"=MAX('Category Mix'!D2:D{c_last})", "PKR",
          f"{rev['top_category']} — "
          f"{rev['top_category_share_pct']:.2f}% of revenue"),
         ("Top category share",
-         "=MAX('Category Mix'!E2:E5)", "pct",
+         f"=MAX('Category Mix'!E2:E{c_last})", "pct",
          "largest share on the Category Mix sheet"),
         ("SCD Type 2 price changes",
-         "=COUNTIF('Dim Product'!I2:I24,2)", "num",
-         "Ceiling Fan, Basmati Rice 5kg, LED TV 43in — see Dim Product"),
+         f"=COUNTIF('Dim Product'!I2:I{p_last},2)", "num",
+         ", ".join(ch["product_name"] for ch in s["price_changes"])
+         + " — see Dim Product"),
         ("Returning-customer share", None, "pct",
          "returning revenue ÷ total revenue"),
-        ("Units sold", "='Monthly Revenue'!F14", "num",
+        ("Units sold", f"='Monthly Revenue'!F{m_total}", "num",
          f"across {counts['sale_lines']:,} sale lines"),
     ]
     for i, (label, formula, kind, note) in enumerate(cards):
@@ -549,6 +571,8 @@ def main():
         if formula is None:
             if label == "Customers who bought":
                 v.value = counts["customers_who_bought"]
+            elif label == "Orders":
+                v.value = counts["orders"]
             elif label == "SCD Type 2 price changes":
                 v.value = counts["scd2_products_changed"]
             elif label == "Returning-customer share":
@@ -566,7 +590,7 @@ def main():
         n.value = note
 
     sr = 20
-    section_head(cov, sr, "THE SCD STORY — THREE REAL PRICE CHANGES")
+    section_head(cov, sr, f"THE SCD STORY — {counts['scd2_products_changed']} PRICE CHANGES")
     sr += 1
     for ch in s["price_changes"]:
         old_rev = next(x["revenue_pkr"] for x in s["price_history"]
@@ -612,7 +636,7 @@ def main():
     foot_row = chart_row + 43
     cov.merge_cells(f"A{foot_row}:F{foot_row}")
     cov.cell(row=foot_row, column=1, value=(
-        "SAMPLE — Khyber Mart is fictional; the 1,200 sale lines are "
+        f"SAMPLE — Khyber Mart is fictional; the {counts['sale_lines']:,} sale lines are "
         "generated with seed 36. What is real is the method: business "
         "question → grain → facts and dimensions → SCD choice → the five "
         "SQL queries in sql/ answer the 10 questions. Best/worst month "

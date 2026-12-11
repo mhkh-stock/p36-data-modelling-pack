@@ -58,6 +58,10 @@ def money(n):
 
 
 def main():
+    if not DB.exists():
+        print("FAIL: data/processed/khyber.db is missing — run "
+              "src/load_data.py first")
+        return 1
     OUT.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
@@ -81,7 +85,8 @@ def main():
 
         total_rev = round(sum(m["revenue_pkr"] for m in monthly), 2)
         total_lines = sum(m["sale_lines"] for m in monthly)
-        total_orders = sum(m["orders"] for m in monthly)
+        total_orders = conn.execute(
+            "SELECT COUNT(DISTINCT order_id) FROM fact_sales").fetchone()[0]
         total_units = sum(m["units_sold"] for m in monthly)
         best = max(monthly, key=lambda m: m["revenue_pkr"])
         worst = min(monthly, key=lambda m: m["revenue_pkr"])
@@ -103,7 +108,7 @@ def main():
                                   if r["version_no"] == 2), 2)
         top_channel = max(
             {c: sum(r["revenue_pkr"] for r in chan_store if r["channel"] == c)
-             for c in ("Store", "Online", "WhatsApp")}.items(),
+             for c in {r["channel"] for r in chan_store}}.items(),
             key=lambda kv: kv[1])
         top_store = max(
             {s: sum(r["revenue_pkr"] for r in chan_store if r["store_name"] == s)
@@ -113,9 +118,15 @@ def main():
             "SELECT COUNT(DISTINCT customer_key) FROM fact_sales").fetchone()[0]
         avg_orders = round(total_orders / n_customers, 2)
 
+        import calendar as _cal
+        def _mlabel(ym):
+            return f"{_cal.month_abbr[int(ym[5:7])]} {ym[:4]}"
+        period_label = (f"{_mlabel(monthly[0]['month'])}–"
+                        f"{_mlabel(monthly[-1]['month'])}"
+                        if monthly else "")
         summary = {
             "store": "Khyber Mart, Peshawar (SAMPLE)",
-            "period": "Jan–Dec 2025",
+            "period": period_label,
             "seed": 36,
             "counts": {
                 "sale_lines": total_lines,
@@ -130,8 +141,10 @@ def main():
                     "SELECT COUNT(DISTINCT product_id) FROM dim_product").fetchone()[0],
                 "dim_date_rows": conn.execute(
                     "SELECT COUNT(*) FROM dim_date").fetchone()[0],
-                "dim_stores": 3,
-                "dim_channels": 3,
+                "dim_stores": conn.execute(
+                    "SELECT COUNT(*) FROM dim_store").fetchone()[0],
+                "dim_channels": conn.execute(
+                    "SELECT COUNT(*) FROM dim_channel").fetchone()[0],
                 "scd2_products_changed": len(changed),
                 "scd2_history_rows": len(price_hist),
                 "scd1_segment_changes_2025": conn.execute(
@@ -184,7 +197,8 @@ def main():
 
         # ---- the 10 business questions with computed answers ----
         answers = {
-            "Q1": f"Total {money(total_rev)} over 12 months; monthly revenue "
+            "Q1": f"Total {money(total_rev)} over {len(monthly)} months; "
+                  f"monthly revenue "
                   f"runs from {money(worst['revenue_pkr'])} "
                   f"({worst['month']}) to {money(best['revenue_pkr'])} "
                   f"({best['month']}). See 01_monthly_revenue.sql.",
@@ -196,10 +210,14 @@ def main():
                   f"{money(new_row['revenue_pkr'])} "
                   f"({new_row['revenue_share_pct']:.1f}%). "
                   f"See 03_new_vs_returning.sql.",
-            "Q4": "Three products changed price in 2025 — Ceiling Fan "
-                  "PKR 9,200 → 9,900 (1 Apr), Basmati Rice 5kg PKR 1,500 → "
-                  "1,650 (1 Jul), LED TV 43in PKR 46,000 → 43,500 (1 Sep). "
-                  "Each version's revenue is listed in 04_price_history_scd2.sql.",
+            "Q4": (f"{len(changed)} product(s) changed price — "
+                   + "; ".join(
+                       f"{c['product_name']} "
+                       f"{money(next(x['price_pkr'] for x in price_hist if x['product_id'] == c['product_id'] and x['version_no'] == 1))} "
+                       f"→ {money(c['price_pkr'])} (from {c['valid_from']})"
+                       for c in changed)
+                   + ". Each version's revenue is listed in "
+                     "04_price_history_scd2.sql."),
             "Q5": f"{top_store[0]} earns the most "
                   f"({money(top_store[1])}); the {top_channel[0]} channel "
                   f"earns the most ({money(top_channel[1])}). "

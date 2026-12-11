@@ -1,7 +1,7 @@
 """P36 — the two modelling charts (matplotlib renders, not screenshots).
 
-  scd2_timeline.png     — the price of each of the 3 changed products
-                          across 2025: a step at the change date, flat
+  scd2_timeline.png     — the price of each changed product across
+                          the period: a step at the change date, flat
                           before and after — the SCD Type 2 story as a
                           picture (old sales keep the old price)
   monthly_category.png  — monthly revenue stacked by category
@@ -29,6 +29,8 @@ GREY = "#6B7280"
 LIGHT = "#E8EDF3"
 CAT_COLORS = {"Electronics": NAVY, "Home & Kitchen": TEAL,
               "Groceries": AMBER, "Clothing": "#7C3AED"}
+PALETTE = [NAVY, TEAL, AMBER, "#7C3AED", "#0E7490", "#B3261E",
+           "#4D7C0F", "#9D174D"]
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
@@ -49,29 +51,38 @@ def pkr_m(x, _pos=None):
 
 
 def main():
-    s = json.loads((ROOT / "outputs" / "model_summary.json").read_text())
+    summary_path = ROOT / "outputs" / "model_summary.json"
+    db_path = ROOT / "data" / "processed" / "khyber.db"
+    if not summary_path.exists() or not db_path.exists():
+        print("FAIL: model_summary.json or khyber.db is missing — run "
+              "src/load_data.py then src/run_queries.py first")
+        return 1
+    s = json.loads(summary_path.read_text())
     monthly = s["monthly"]
-    labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    import calendar as _cal
+    labels = [f"{_cal.month_abbr[int(m['month'][5:7])]}\n{m['month'][:4]}"
+              for m in monthly]
+    period = s.get("period", "")
 
     # ---- 1. SCD2 price timeline ----
     import numpy as np
-    months = np.arange(1, 13)
+    months = np.arange(len(monthly))
     fig, ax = plt.subplots(figsize=(10, 4.4))
+    month_keys = [m["month"] for m in monthly]
     for ch in s["price_changes"]:
         old, new = ch["old_price_pkr"], ch["new_price_pkr"]
-        eff = int(ch["effective_from"][5:7])
-        xs = list(range(1, 13))
-        ys = [old if m < eff else new for m in xs]
+        eff = ch["effective_from"][:7]
+        xs = list(range(len(monthly)))
+        ys = [old if mk < eff else new for mk in month_keys]
         ax.step(xs, ys, where="post", lw=2.5,
                 label=f"{ch['product_name']}: {old:,.0f} → {new:,.0f} "
                       f"from {ch['effective_from']}")
     ax.set_xticks(months)
     ax.set_xticklabels(labels)
-    ax.set_xlim(0.7, 12.3)
+    ax.set_xlim(-0.3, len(monthly) - 0.7)
     ax.set_ylabel("Price (PKR)")
     ax.yaxis.set_major_formatter(FuncFormatter(pkr_m))
-    ax.set_title("SCD Type 2 — price changes in 2025 (SAMPLE, Khyber Mart)")
+    ax.set_title(f"SCD Type 2 — price changes (SAMPLE, Khyber Mart, {period})")
     ax.grid(axis="y", color=LIGHT, lw=0.8)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
@@ -102,16 +113,20 @@ def main():
            GROUP BY d.year_month, p.category
            ORDER BY d.year_month""").fetchall()
     conn.close()
-    cats = ["Electronics", "Home & Kitchen", "Groceries", "Clothing"]
-    data = {c: [0.0] * 12 for c in cats}
+    cats = sorted({cat for _ym, cat, _rev in rows},
+                  key=lambda c: -sum(r for _y, cc, r in rows if cc == c))
+    month_idx = {m["month"]: i for i, m in enumerate(monthly)}
+    data = {c: [0.0] * len(monthly) for c in cats}
     for ym, cat, rev in rows:
-        data[cat][int(ym[5:]) - 1] = rev
-    x = np.arange(12)
+        if ym in month_idx:
+            data[cat][month_idx[ym]] = rev
+    x = np.arange(len(monthly))
     fig, ax = plt.subplots(figsize=(10, 4.4))
-    bottom = np.zeros(12)
-    for c in cats:
+    bottom = np.zeros(len(monthly))
+    for i, c in enumerate(cats):
         vals = np.array(data[c])
-        ax.bar(x, vals, 0.65, bottom=bottom, color=CAT_COLORS[c], label=c)
+        ax.bar(x, vals, 0.65, bottom=bottom,
+               color=CAT_COLORS.get(c, PALETTE[i % len(PALETTE)]), label=c)
         bottom += vals
     totals = [m["revenue_pkr"] for m in monthly]
     ax.set_xticks(x)
@@ -119,7 +134,7 @@ def main():
     ax.yaxis.set_major_formatter(FuncFormatter(pkr_m))
     ax.set_ylabel("Revenue")
     ax.set_ylim(0, max(totals) * 1.18)
-    ax.set_title("Khyber Mart — monthly revenue by category (SAMPLE, 2025)")
+    ax.set_title(f"Khyber Mart — monthly revenue by category (SAMPLE, {period})")
     ax.grid(axis="y", color=LIGHT, lw=0.8)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
@@ -128,7 +143,7 @@ def main():
         ax.text(i, t + 45_000, f"PKR {t / 1_000_000:.2f}M", ha="center",
                 fontsize=8.5, color=NAVY, fontweight="bold")
     ax.legend(frameon=False, loc="upper center",
-              bbox_to_anchor=(0.5, -0.12), ncol=4)
+              bbox_to_anchor=(0.5, -0.12), ncol=min(4, len(cats)))
     fig.tight_layout()
     fig.savefig(OUT / "monthly_category.png", dpi=150)
     plt.close(fig)

@@ -53,17 +53,23 @@ def arrow(ax, p1, p2, label):
 
 
 def main():
-    s = json.loads((ROOT / "outputs" / "model_summary.json").read_text())
+    summary_path = ROOT / "outputs" / "model_summary.json"
+    if not summary_path.exists():
+        print("FAIL: outputs/model_summary.json is missing — run "
+              "src/run_queries.py first")
+        return 1
+    s = json.loads(summary_path.read_text())
+    counts = s["counts"]
     fig, ax = plt.subplots(figsize=(14, 8.5))
     ax.set_xlim(0, 14)
     ax.set_ylim(0, 8.5)
     ax.axis("off")
-    ax.set_title("Khyber Mart — star schema (SAMPLE, Jan–Dec 2025)\n"
+    ax.set_title(f"Khyber Mart — star schema (SAMPLE, {s['period']})\n"
                  "one row of fact_sales = one sale line",
                  fontsize=14, fontweight="bold", color=NAVY, pad=12)
 
     # centre: the fact
-    box(ax, 5.1, 2.9, 3.8, 3.6, "fact_sales  (1,200 rows)",
+    box(ax, 5.1, 2.9, 3.8, 3.6, f"fact_sales  ({counts['sale_lines']:,} rows)",
         ["PK  sale_id",
          "FK  date_key → dim_date",
          "FK  product_key → dim_product",
@@ -75,29 +81,29 @@ def main():
         title_color="#B3261E", edge="#B3261E")
 
     # top-left: dim_date
-    box(ax, 0.3, 6.0, 3.6, 2.0, "dim_date  (365 rows)",
+    box(ax, 0.3, 6.0, 3.6, 2.0, f"dim_date  ({counts['dim_date_rows']:,} rows)",
         ["PK  date_key (YYYYMMDD)",
          "     full_date · month · quarter",
          "     day_of_week · is_weekend"])
     # top-right: dim_product (SCD2)
-    box(ax, 10.1, 6.0, 3.6, 2.3, "dim_product  (23 rows) — SCD Type 2",
+    box(ax, 10.1, 6.0, 3.6, 2.3, f"dim_product  ({counts['dim_products']} rows) — SCD Type 2",
         ["PK  product_key (surrogate)",
          "     product_id · category",
          "     price · valid_from / valid_to",
          "     is_current · version_no"], title_color=AMBER, edge=AMBER)
     # bottom-left: dim_customer (SCD1)
-    box(ax, 0.3, 0.5, 3.6, 2.0, "dim_customer  (300 rows) — SCD Type 1",
+    box(ax, 0.3, 0.5, 3.6, 2.0, f"dim_customer  ({counts['dim_customers']} rows) — SCD Type 1",
         ["PK  customer_key (surrogate)",
          "     customer_id · name · city",
          "     segment (overwritten)"])
     # bottom-centre: dim_store
-    box(ax, 5.1, 0.5, 3.8, 1.7, "dim_store  (3 rows)",
+    box(ax, 5.1, 0.5, 3.8, 1.7, f"dim_store  ({counts['dim_stores']} rows)",
         ["PK  store_key (surrogate)",
          "     store_id · store_name · area"])
     # bottom-right: dim_channel
-    box(ax, 10.1, 0.5, 3.6, 1.7, "dim_channel  (3 rows)",
+    box(ax, 10.1, 0.5, 3.6, 1.7, f"dim_channel  ({counts['dim_channels']} rows)",
         ["PK  channel_key (surrogate)",
-         "     channel: Store / Online / WhatsApp"])
+         f"     channel: {' / '.join(sorted({r['channel'] for r in s['channel_store']}))}"])
 
     arrow(ax, (2.1, 6.0), (5.6, 5.9), "date_key")
     arrow(ax, (11.9, 6.0), (8.9, 5.2), "product_key")
