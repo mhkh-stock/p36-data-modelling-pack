@@ -95,7 +95,7 @@ def main():
     summary = json.loads(SUMMARY.read_text())
 
     check("sales: 1,200 lines", len(sales) == 1200, f"got {len(sales)}")
-    check("sales: header is the 12 expected columns",
+    check("sales: header is the 10 expected columns",
           list(sales[0]) == ["sale_id", "sale_date", "order_id",
                              "customer_id", "product_id", "store_id",
                              "channel", "qty", "unit_price_pkr",
